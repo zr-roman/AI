@@ -1,4 +1,7 @@
 using Npgsql;
+using Microsoft.Extensions.DependencyInjection;
+using SqlAnalyst.Core;
+using SqlAnalyst.Core.Execution;
 
 namespace SqlAnalyst.Tests.Integration;
 
@@ -88,7 +91,15 @@ public sealed class QueryExecutorTests(DatabaseFixture db)
     [Fact]
     public async Task Temp_file_limit_stops_queries_that_spill_to_disk()
     {
-        var outcome = await db.Executor.RunAsync("run_query",
+        Assert.SkipWhen(DatabaseFixture.AnalystConnection is null, "Database connection is not configured.");
+        await using var services = DatabaseFixture.Build(DatabaseFixture.AnalystConnection!, new Dictionary<string, string?>
+        {
+            ["Analyst:StatementTimeoutSeconds"] = "30",
+        });
+        await services.InitializeAnalystAsync(Ct);
+        var executor = services.GetRequiredService<QueryExecutor>();
+
+        var outcome = await executor.RunAsync("run_query",
             "SELECT count(*) FROM generate_series(1, (SELECT 2000000000))", 1, null, Ct);
 
         Assert.True(outcome.IsError);
