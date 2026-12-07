@@ -4,64 +4,36 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-from pydantic.alias_generators import to_camel
+from pydantic import Field, model_validator
 
+from ._generated import (
+    ApiModel,
+    Caller,
+    CallersResult,
+    CallSite,
+    ChangedFile,
+    ChangedSymbol,
+    ChangedSymbolsResult,
+)
 
-class ApiModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+__all__ = [
+    "ApiModel",
+    "CallSite",
+    "Caller",
+    "CallersResult",
+    "ChangeRequest",
+    "ChangedFile",
+    "ChangedSymbol",
+    "ChangedSymbolsResult",
+    "Health",
+    "Problem",
+    "ReviewContext",
+    "ReviewContextRequest",
+    "SymbolContext",
+]
 
-
-# --- What the MCP server returns -------------------------------------------------------------
-
-
-class ChangedSymbol(ApiModel):
-    id: str = Field(description="Documentation comment id, accepted as is by the other endpoints.")
-    name: str
-    kind: str = Field(description="method, property, class, constructor, ...")
-    change: Literal["added", "modified"]
-    file: str = Field(description="Path relative to the repository root.")
-    start_line: int
-    end_line: int
-    changed_lines: int
-    accessibility: str | None = None
-
-
-class ChangedFile(ApiModel):
-    path: str
-    status: str = Field(description="added, modified, deleted, renamed, binary, not-csharp or not-in-solution.")
-    old_path: str | None = None
-    symbols: int | None = None
-    unmapped_lines: int | None = Field(None, description="Changed lines outside any member, e.g. using directives.")
-
-
-class ChangedSymbolsResult(ApiModel):
-    symbols: list[ChangedSymbol]
-    files: list[ChangedFile]
-
-
-class CallSite(ApiModel):
-    file: str
-    line: int
-    code: str
-    via: str | None = Field(None, description="Interface or base member the call goes through.")
-    implicit: bool | None = None
-
-
-class Caller(ApiModel):
-    id: str
-    name: str
-    kind: str
-    project: str
-    sites: list[CallSite]
-
-
-class CallersResult(ApiModel):
-    id: str
-    name: str
-    total_sites: int
-    truncated: bool
-    callers: list[Caller]
+# The results of the MCP tools (ChangedSymbol, CallersResult, ...) are generated from contract/tools.json,
+# which the .NET test suite writes from the server's own schemas. Only the types of this API live below.
 
 
 # --- Requests --------------------------------------------------------------------------------

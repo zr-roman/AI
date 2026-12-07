@@ -1,0 +1,37 @@
+name: api
+
+on:
+  push:
+    branches: [main]
+    paths: ["RoslynReview/python-api/**", "RoslynReview/dotnet/**", "RoslynReview/contract/**", ".github/workflows/roslyn-review-api.yml"]
+  pull_request:
+    paths: ["RoslynReview/python-api/**", "RoslynReview/dotnet/**", "RoslynReview/contract/**", ".github/workflows/roslyn-review-api.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: RoslynReview/python-api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: RoslynReview/dotnet/global.json
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Fails when contract/tools.json changed and _generated.py was not regenerated.
+      - run: uv run python tools/generate_models.py --check
+      - run: uv run pytest
+
+      - name: End-to-end against the real .NET server
+        run: |
+          dotnet build ../dotnet/src/RoslynReview.McpServer
+          dotnet restore ../dotnet/tests/fixtures/SampleShop/SampleShop.slnx
+          ROSLYN_REVIEW_E2E_SERVER=$PWD/../dotnet/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll \
+            uv run pytest -m e2e

@@ -149,6 +149,9 @@ class ReviewServer:
         if self._client is client:
             logger.warning("Lost the RoslynReview server: %s", reason)
             self.last_error = reason
+            # Stop handing out the dead client now. Closing it takes a while (longer on Windows), and until then
+            # /health would say ok and the next request would hit the dead connection.
+            self._client = None
             self._disconnect.set()
 
     async def _supervise(self) -> None:

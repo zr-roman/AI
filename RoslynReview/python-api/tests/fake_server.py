@@ -1,7 +1,7 @@
 """A stand-in for the .NET RoslynReview MCP server: same tool names, arguments, result shapes and error texts.
 
 Run over stdio by the tests, so the API is exercised through a real subprocess and the real MCP transport
-without the .NET SDK. Data mirrors the SampleShop fixture in RoslynReview/tests/fixtures.
+without the .NET SDK. Data mirrors the SampleShop fixture in dotnet/tests/fixtures.
 """
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+using System.Text;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using RoslynReview.Tests.Infrastructure;
@@ -71,6 +72,30 @@ public sealed class McpServerTests(McpServerFixture server) : IClassFixture<McpS
             tools.Select(tool => tool.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.All(tools, tool => Assert.True(tool.ProtocolTool.Annotations?.ReadOnlyHint == true, tool.Name));
         Assert.Contains("get_changed_symbols", server.Client.ServerInstructions);
+    }
+
+    /// <summary>
+    /// contract/tools.json is what the Python API generates its models from. When this fails, a tool signature or a
+    /// result type changed: update the snapshot, regenerate the Python models and commit all of it together.
+    /// </summary>
+    [Fact]
+    public async Task Tool_schemas_match_the_committed_contract()
+    {
+        var tools = await server.Client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var actual = ContractSnapshot.Render(tools);
+
+        if (Environment.GetEnvironmentVariable("UPDATE_CONTRACT") == "1")
+        {
+            await File.WriteAllTextAsync(ContractSnapshot.FilePath, actual, new UTF8Encoding(false), TestContext.Current.CancellationToken);
+            return;
+        }
+
+        var expected = File.Exists(ContractSnapshot.FilePath) ? ContractSnapshot.Normalize(File.ReadAllText(ContractSnapshot.FilePath)) : "";
+        Assert.True(
+            expected == actual,
+            "contract/tools.json is out of date. Run the tests once with UPDATE_CONTRACT=1 " +
+            "(PowerShell: $env:UPDATE_CONTRACT = \"1\"; dotnet test), then in python-api run " +
+            "`uv run python tools/generate_models.py`, review the diff and commit it.");
     }
 
     [Fact]

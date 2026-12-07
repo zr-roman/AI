@@ -8,6 +8,9 @@ internal static class TestPaths
 
     public static string SampleShopSolution => Path.Combine(SampleShop, "SampleShop.slnx");
 
+    /// <summary>The monorepo's contract/ directory, the folder above this repository that holds tools.json.</summary>
+    public static string Contract => FindContract();
+
     public static string ReadDiff(string name) => File.ReadAllText(Path.Combine(Fixtures, "diffs", name));
 
     private static string FindFixtures()
@@ -21,5 +24,18 @@ internal static class TestPaths
         }
 
         throw new InvalidOperationException($"tests/fixtures not found above {AppContext.BaseDirectory}");
+    }
+
+    private static string FindContract()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, "contract");
+
+            if (File.Exists(Path.Combine(candidate, "README.md")))
+                return candidate;
+        }
+
+        throw new InvalidOperationException($"contract/ not found above {AppContext.BaseDirectory}");
     }
 }

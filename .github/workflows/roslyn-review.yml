@@ -1,29 +1,25 @@
-name: roslyn-review
+name: dotnet
 
 on:
   push:
     branches: [main]
-    paths: ["RoslynReview/**", ".github/workflows/roslyn-review.yml"]
+    paths: ["RoslynReview/dotnet/**", "RoslynReview/contract/**", ".github/workflows/roslyn-review.yml"]
   pull_request:
-    paths: ["RoslynReview/**", ".github/workflows/roslyn-review.yml"]
+    paths: ["RoslynReview/dotnet/**", "RoslynReview/contract/**", ".github/workflows/roslyn-review.yml"]
 
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: RoslynReview
-
+        working-directory: RoslynReview/dotnet
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          fetch-depth: 0 # the git diff tests need history
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
-
-      - name: Build
-        run: dotnet build --configuration Release
-
-      # Тесты сами восстанавливают фикстуру SampleShop и используют git для тестов диффов
-      - name: Test
-        run: dotnet test --configuration Release --no-build
+          global-json-file: RoslynReview/dotnet/global.json
+      - run: dotnet build
+      # Includes Tool_schemas_match_the_committed_contract: fails when contract/tools.json is stale.
+      - run: dotnet test

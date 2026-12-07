@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -30,11 +31,11 @@ public enum FileStatus
 
 /// <summary>A member or type touched by the diff, located in the new version of the file.</summary>
 public sealed record ChangedSymbol(
-    string Id,
+    [property: Description("Documentation comment id, accepted as is by the other tools.")] string Id,
     string Name,
-    string Kind,
+    [property: Description("method, property, class, constructor, ...")] string Kind,
     SymbolChange Change,
-    string File,
+    [property: Description("Path relative to the repository root.")] string File,
     int StartLine,
     int EndLine,
     int ChangedLines,
@@ -46,8 +47,8 @@ public sealed record ChangedFile(
     string Path,
     FileStatus Status,
     string? OldPath = null,
-    int? Symbols = null,
-    int? UnmappedLines = null);
+    [property: Description("Number of changed symbols reported for the file.")] int? Symbols = null,
+    [property: Description("Changed lines outside any member, e.g. using directives.")] int? UnmappedLines = null);
 
 public sealed record ChangedSymbolsResult(IReadOnlyList<ChangedSymbol> Symbols, IReadOnlyList<ChangedFile> Files);
 

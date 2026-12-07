@@ -16,15 +16,11 @@ def test_dll_is_started_with_dotnet() -> None:
         }
     )
 
+    solution = str(Path("/src/App/App.slnx").resolve())  # resolved against the current drive on Windows
+    repo_root = str(Path("/src/App").resolve())
     assert settings.command == "dotnet"
-    assert settings.args == (
-        "/opt/rr/RoslynReview.McpServer.dll",
-        "--solution",
-        "/src/App/App.slnx",
-        "--repo-root",
-        "/src/App",
-    )
-    assert settings.solution == "/src/App/App.slnx"
+    assert settings.args == ("/opt/rr/RoslynReview.McpServer.dll", "--solution", solution, "--repo-root", repo_root)
+    assert settings.solution == solution
     assert settings.api_key is None
 
 

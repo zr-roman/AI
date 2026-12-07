@@ -1,6 +1,6 @@
 # RoslynReview API
 
-HTTP-API на FastAPI для [RoslynReview](../RoslynReview) — MCP-сервера, который даёт агенту код-ревью
+HTTP-API на FastAPI для [RoslynReview](../dotnet) — MCP-сервера, который даёт агенту код-ревью
 точную, на уровне компилятора, навигацию по C#-решению.
 
 MCP удобен для Claude Desktop и Claude Code, но не для всего остального: CI-джобы, веб-интерфейса, ревьюера на
@@ -76,12 +76,12 @@ jq -Rs '{diff: .}' pr.diff | curl -s localhost:8000/v1/changed-symbols -H 'Conte
 
 ```bash
 # 1. Собрать MCP-сервер и восстановить решение, которое будем ревьюить
-dotnet build ../RoslynReview/src/RoslynReview.McpServer
+dotnet build ../dotnet/src/RoslynReview.McpServer
 dotnet restore path/to/YourApp.slnx
 
 # 2. Запустить API
 uv sync
-export ROSLYN_REVIEW_SERVER=../RoslynReview/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll
+export ROSLYN_REVIEW_SERVER=../dotnet/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll
 export ROSLYN_REVIEW_SOLUTION=path/to/YourApp.slnx
 uv run roslyn-review-api --port 8000
 ```
@@ -106,12 +106,16 @@ src/roslyn_review_api/
   server.py     MCP-клиент: один процесс .NET-сервера на всё время жизни, супервизор с перезапуском, ошибки → исключения
   review.py     /v1/review-context: changed symbols → source + callers параллельно, с семафором
   app.py        FastAPI: роуты, API-ключ, маппинг исключений в HTTP-коды
-  models.py     Pydantic-модели, повторяющие JSON сервера (camelCase на проводе)
+  models.py     Pydantic-модели самого API: запросы, /v1/review-context, /health, ошибки
+  _generated.py Pydantic-модели результатов MCP-инструментов, генерируются из ../contract/tools.json (руками не правятся)
   settings.py   настройки из ROSLYN_REVIEW_*
+tools/
+  generate_models.py   contract/tools.json → _generated.py; с --check только проверяет, что файл свежий
 tests/
   fake_server.py   MCP-сервер на Python с теми же инструментами и текстами ошибок, что у .NET-сервера
   test_api.py      эндпоинты через настоящий stdio-транспорт и fake_server
   test_server.py   таймауты, падение и перезапуск сервера, сервер, который не стартует, API-ключ
+  test_contract.py снимок контракта, сгенерированные модели и аргументы вызовов согласованы между собой
   test_e2e.py      те же эндпоинты против настоящего .NET-сервера и фикстуры SampleShop (в CI)
 ```
 
@@ -120,6 +124,9 @@ tests/
 - **Супервизор.** anyio требует, чтобы соединение закрывала та же задача, что его открыла, поэтому им владеет
   отдельная фоновая задача. Если процесс завершился, текущий запрос получает 503, а задача поднимает сервер заново
   (1 с, 2 с, 4 с… до 30 с).
+- **Контракт.** Форма результатов описана один раз, в C#-записях `RoslynReview.Core`. Тест на стороне .NET пишет схемы
+  инструментов в `../contract/tools.json`, а `tools/generate_models.py` строит из них `_generated.py`. Как менять
+  контракт и что проверяется автоматически, описано в [`../contract/README.md`](../contract/README.md).
 - **Протокол.** Клиент использует классическое рукопожатие `initialize` (`mode="legacy"`), которое поддерживает и
   .NET SDK.
 
@@ -133,11 +140,11 @@ uv run ruff check . && uv run ruff format --check .
 End-to-end против настоящего сервера:
 
 ```bash
-dotnet build ../RoslynReview/src/RoslynReview.McpServer
-dotnet restore ../RoslynReview/tests/fixtures/SampleShop/SampleShop.slnx
-ROSLYN_REVIEW_E2E_SERVER=$PWD/../RoslynReview/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll \
+dotnet build ../dotnet/src/RoslynReview.McpServer
+dotnet restore ../dotnet/tests/fixtures/SampleShop/SampleShop.slnx
+ROSLYN_REVIEW_E2E_SERVER=$PWD/../dotnet/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll \
   uv run pytest -m e2e
 ```
 
-CI (`.github/workflows/roslyn-review-api.yml`) гоняет линтер, юнит-тесты и e2e на каждый PR, затрагивающий
-`RoslynReviewApi/` или `RoslynReview/`.
+CI (`.github/workflows/api.yml` в корне репозитория) гоняет линтер, проверку `_generated.py`, юнит-тесты и e2e на каждый PR,
+затрагивающий `python-api/`, `dotnet/` или `contract/`.

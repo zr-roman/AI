@@ -1,0 +1,271 @@
+{
+  "tools": [
+    {
+      "name": "find_callers",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbolId": {
+            "description": "Symbol id exactly as returned by get_changed_symbols or get_symbol_source.",
+            "type": "string"
+          },
+          "maxResults": {
+            "description": "Maximum number of call sites to return, between 1 and 500.",
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "required": [
+          "symbolId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "totalSites": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "callers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "sites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "type": "integer"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "via": {
+                        "description": "Interface or base member the reference goes through.",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "implicit": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ],
+                        "default": null
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "line",
+                      "code"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "project",
+                "sites"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "totalSites",
+          "truncated",
+          "callers"
+        ]
+      }
+    },
+    {
+      "name": "get_changed_symbols",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "baseRef": {
+            "description": "Branch, tag or commit the change will merge into, e.g. \"main\" or \"origin/main\". The server runs `git diff --merge-base <baseRef>`, covering the branch's commits and uncommitted edits to tracked files.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "diff": {
+            "description": "A unified diff to analyze instead of baseRef, e.g. a pull request diff. Paths are relative to the repository root.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "Documentation comment id, accepted as is by the other tools.",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "method, property, class, constructor, ...",
+                  "type": "string"
+                },
+                "change": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "modified"
+                  ]
+                },
+                "file": {
+                  "description": "Path relative to the repository root.",
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "integer"
+                },
+                "endLine": {
+                  "type": "integer"
+                },
+                "changedLines": {
+                  "type": "integer"
+                },
+                "accessibility": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "change",
+                "file",
+                "startLine",
+                "endLine",
+                "changedLines",
+                "accessibility"
+              ]
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "modified",
+                    "added",
+                    "deleted",
+                    "renamed",
+                    "binary",
+                    "not-csharp",
+                    "not-in-solution"
+                  ]
+                },
+                "oldPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "symbols": {
+                  "description": "Number of changed symbols reported for the file.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "unmappedLines": {
+                  "description": "Changed lines outside any member, e.g. using directives.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "path",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "symbols",
+          "files"
+        ]
+      }
+    },
+    {
+      "name": "get_symbol_source",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbolId": {
+            "description": "Symbol id exactly as returned by get_changed_symbols or find_callers, e.g. \"M:MyApp.OrderService.Place(MyApp.Order)\".",
+            "type": "string"
+          },
+          "maxLines": {
+            "description": "Maximum number of lines to return, between 10 and 2000.",
+            "type": "integer",
+            "default": 150
+          }
+        },
+        "required": [
+          "symbolId"
+        ]
+      }
+    }
+  ]
+}

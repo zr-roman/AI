@@ -1,8 +1,8 @@
 """Against the real .NET server and the SampleShop fixture. CI builds the server and sets ROSLYN_REVIEW_E2E_SERVER.
 
-    dotnet build RoslynReview/src/RoslynReview.McpServer
-    dotnet restore RoslynReview/tests/fixtures/SampleShop/SampleShop.slnx
-    ROSLYN_REVIEW_E2E_SERVER=RoslynReview/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll \
+    dotnet build dotnet/src/RoslynReview.McpServer
+    dotnet restore dotnet/tests/fixtures/SampleShop/SampleShop.slnx
+    ROSLYN_REVIEW_E2E_SERVER=dotnet/src/RoslynReview.McpServer/bin/Debug/net10.0/RoslynReview.McpServer.dll \
         uv run pytest -m e2e
 """
 
@@ -23,7 +23,7 @@ pytestmark = [
     pytest.mark.skipif(not os.environ.get("ROSLYN_REVIEW_E2E_SERVER"), reason="ROSLYN_REVIEW_E2E_SERVER is not set"),
 ]
 
-FIXTURES = Path(__file__).resolve().parents[2] / "RoslynReview" / "tests" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[2] / "dotnet" / "tests" / "fixtures"
 SAMPLE_SHOP = FIXTURES / "SampleShop"
 PLACE_ORDER = (
     "M:SampleShop.Orders.OrderService.PlaceOrderAsync(SampleShop.Orders.Order,System.Threading.CancellationToken)"

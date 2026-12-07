@@ -54,7 +54,7 @@ class Settings:
         if not server:
             raise SettingsError(
                 "Set ROSLYN_REVIEW_SERVER to the path of RoslynReview.McpServer.dll "
-                "(build it with `dotnet build` in RoslynReview/)."
+                "(build it with `dotnet build` in dotnet/)."
             )
         solution = environ.get("ROSLYN_REVIEW_SOLUTION")
         if not solution:

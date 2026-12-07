@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.FindSymbols;
@@ -8,7 +9,12 @@ namespace RoslynReview.Core.Navigation;
 /// <param name="Code">The source line of the reference, trimmed.</param>
 /// <param name="Via">Set when the reference targets a related member, e.g. the interface method this symbol implements.</param>
 /// <param name="Implicit">Set for compiler-generated calls such as GetEnumerator in foreach or Dispose in using.</param>
-public sealed record CallSite(string File, int Line, string Code, string? Via = null, bool? Implicit = null);
+public sealed record CallSite(
+    string File,
+    int Line,
+    string Code,
+    [property: Description("Interface or base member the reference goes through.")] string? Via = null,
+    bool? Implicit = null);
 
 public sealed record Caller(string Id, string Name, string Kind, string Project, IReadOnlyList<CallSite> Sites);
 
