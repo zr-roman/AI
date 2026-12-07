@@ -17,12 +17,12 @@ The server exposes `get_changed_symbols`, `get_symbol_source` and `find_callers`
 - .NET SDK 10 or later, as selected by [global.json](dotnet/global.json), and Git.
 - Python 3.11 or later and [uv](https://docs.astral.sh/uv/) for the API.
 
-The commands below use PowerShell and start in `E:\Projects\AI\RoslynReview`; adjust that path for your checkout.
+The commands below use PowerShell. Start each code block from the `RoslynReview` directory in your checkout; previous blocks may leave you in a different directory.
 
 ## Build and test
 
 ```powershell
-cd E:\Projects\AI\RoslynReview\dotnet
+cd dotnet
 dotnet build
 dotnet test
 
@@ -34,10 +34,10 @@ uv run python tools/generate_models.py --check
 uv run pytest -m "not e2e"
 ```
 
-To run the Python API end-to-end tests against the real .NET server and SampleShop:
+To run the Python API end-to-end tests against the real .NET server and SampleShop, start from `RoslynReview`:
 
 ```powershell
-cd E:\Projects\AI\RoslynReview\dotnet
+cd dotnet
 dotnet build src\RoslynReview.McpServer
 dotnet restore tests\fixtures\SampleShop\SampleShop.slnx
 $env:ROSLYN_REVIEW_E2E_SERVER = (Resolve-Path src\RoslynReview.McpServer\bin\Debug\net10.0\RoslynReview.McpServer.dll).Path
@@ -49,10 +49,10 @@ uv run pytest -m e2e -v
 
 ## Start the API
 
-This example uses the included fixture. For your own code, replace the solution path and restore that solution first.
+Start from `RoslynReview`. This example uses the included fixture. For your own code, replace the solution path and restore that solution first.
 
 ```powershell
-cd E:\Projects\AI\RoslynReview\dotnet
+cd dotnet
 dotnet build src\RoslynReview.McpServer
 dotnet restore tests\fixtures\SampleShop\SampleShop.slnx
 $env:ROSLYN_REVIEW_SERVER = (Resolve-Path src\RoslynReview.McpServer\bin\Debug\net10.0\RoslynReview.McpServer.dll).Path
@@ -67,10 +67,10 @@ Open `http://127.0.0.1:8000/docs` for the HTTP API documentation. To connect dir
 
 ## Shared contract
 
-C# tool definitions are the source of truth. After changing a tool signature or result type, update the snapshot and Python models:
+C# tool definitions are the source of truth. After changing a tool signature or result type, start from `RoslynReview` and update the snapshot and Python models:
 
 ```powershell
-cd E:\Projects\AI\RoslynReview\dotnet
+cd dotnet
 $env:UPDATE_CONTRACT = "1"
 try { dotnet test } finally { Remove-Item Env:UPDATE_CONTRACT }
 
