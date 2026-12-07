@@ -6,8 +6,7 @@
 |---|---|---|
 | [SqlAnalyst](SqlAnalyst) | Агент отвечает на вопросы к PostgreSQL на естественном языке и строит графики | Read-only MCP-сервер и эшелонированная защита: валидатор SQL, проверка плана запроса, права роли, canary-метки, детектор prompt injection. Тесты на корпусе атак |
 | [CrmMcp](CrmMcp) | CRM, с которой работают и люди, и AI-агент | MCP-сервер на 16 инструментов (Streamable HTTP и stdio), REST и GraphQL поверх общей бизнес-логики. Свой агент на Claude API: изменяющие действия — только после подтверждения человеком |
-| [RoslynReview](RoslynReview) | MCP-сервер, который даёт AI-агенту точную, на уровне компилятора, навигацию по C#-решению для код-ревью | Изменённые символы, исходники, места вызова; все инструменты только читают. В работе: агент ревью и evals |
-| [RoslynReviewApi](RoslynReviewApi) | HTTP-API на FastAPI поверх RoslynReview | REST с OpenAPI-схемой для CI и веб-интерфейсов; весь контекст для ревью изменения одним запросом |
+| [RoslynReview](RoslynReview) | Инструменты для подготовки контекста код-ревью C# | .NET MCP-сервер на Roslyn, Python FastAPI и общий контракт. Сервер находит изменённые символы, исходный код и вызовы; API предоставляет HTTP-доступ и контекст ревью |
 
 ## Общие принципы
 
@@ -20,7 +19,7 @@
 
 .NET 10, ASP.NET Core, [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), Microsoft.Extensions.AI, [Anthropic C# SDK](https://github.com/anthropics/anthropic-sdk-csharp) (Claude API), Roslyn, EF Core, Npgsql, PostgreSQL, Hot Chocolate, xUnit v3, Docker Compose, GitHub Actions.
 
-RoslynReviewApi — Python 3.11, FastAPI, MCP Python SDK, pytest.
+RoslynReview также использует Python 3.11+, FastAPI, MCP Python SDK и pytest.
 
 ## Запуск
 
