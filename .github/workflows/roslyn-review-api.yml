@@ -1,4 +1,4 @@
-name: api
+name: roslyn-review-python-api
 
 on:
   push:
