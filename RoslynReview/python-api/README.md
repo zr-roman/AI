@@ -146,5 +146,5 @@ ROSLYN_REVIEW_E2E_SERVER=$PWD/../dotnet/src/RoslynReview.McpServer/bin/Debug/net
   uv run pytest -m e2e
 ```
 
-CI (`.github/workflows/api.yml` в корне репозитория) гоняет линтер, проверку `_generated.py`, юнит-тесты и e2e на каждый PR,
+CI (`.github/workflows/roslyn-review-api.yml` в корне репозитория) гоняет линтер, проверку `_generated.py`, юнит-тесты и e2e на каждый PR,
 затрагивающий `python-api/`, `dotnet/` или `contract/`.

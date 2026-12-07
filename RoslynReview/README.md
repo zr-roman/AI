@@ -83,7 +83,7 @@ Commit the snapshot and generated models with the C# changes. See [contract/READ
 
 ## CI
 
-GitHub Actions reads workflows from the **AI repository root**: `AI/.github/workflows/roslyn-review.yml` and `AI/.github/workflows/roslyn-review-api.yml`. They run the .NET tests, Python checks and API end-to-end tests. Files in `RoslynReview/.github/workflows/` are copies and are not executed by GitHub Actions.
+GitHub Actions reads workflows from the **AI repository root**: [roslyn-review.yml](../.github/workflows/roslyn-review.yml) and [roslyn-review-api.yml](../.github/workflows/roslyn-review-api.yml). They run the .NET tests, Python checks and API end-to-end tests.
 
 ## Limitations and safety
 
