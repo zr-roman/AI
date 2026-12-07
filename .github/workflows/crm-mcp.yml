@@ -1,0 +1,42 @@
+name: crm-mcp
+
+on:
+  push:
+    branches: [main]
+    paths: ["CrmMcp/**", ".github/workflows/crm-mcp.yml"]
+  pull_request:
+    paths: ["CrmMcp/**", ".github/workflows/crm-mcp.yml"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: CrmMcp
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: crm
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crm -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      CRM_TESTS_POSTGRES: Host=localhost;Port=5432;Username=crm;Password=crm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+      - name: Test
+        run: dotnet test --configuration Release --no-build
